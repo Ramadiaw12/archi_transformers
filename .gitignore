@@ -9,3 +9,7 @@ wheels/
 # Virtual environments
 .venv
 .envhousehold_power_consumption.txt
+/.env
+.env.*
+!.env.example
+household_power_consumption.txt
