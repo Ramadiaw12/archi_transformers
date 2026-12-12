@@ -16,6 +16,7 @@ import torch
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from mini_bert.mini_bert import MiniBERT, vocab, id_to_word
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))

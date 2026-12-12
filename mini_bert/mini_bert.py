@@ -17,7 +17,15 @@ import matplotlib.pyplot as plt
 
 from torch.utils.data import TensorDataset, DataLoader
 from copy import deepcopy
+from pathlib import Path
 
+
+ARTIFACT_DIR = (
+    Path(__file__).resolve().parents[1]
+    / "artifacts"
+    / "mini_bert"
+)
+ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
 
 # #### 1. Construire le vocabulaire sur le corpus d’entraînement
 
@@ -209,8 +217,11 @@ import torch
 import torch.nn as nn
 
 # Nous allons maintenant définir le modèle MiniBERT. Il s'agit d'un modèle Transformer Encoder bidirectionnel, similaire à BERT, mais plus petit et plus simple. Le modèle prend en entrée des phrases encodées et masquées, et prédit les mots manquants
+
 class MiniBERT(nn.Module):
-    # une fonction d'initialisation qui prend en entrée la taille du vocabulaire, la dimension du modèle, le nombre de têtes d'attention, le nombre de couches et la taille du bloc
+    # une fonction d'initialisation qui prend en entrée la taille du vocabulaire,
+    # la dimension du modèle, le nombre de têtes d'attention,
+    # le nombre de couches et la taille du bloc
     def __init__(self, vocab_size, d_model=64, nhead=4,
                  num_layers=2, block_size=32):
         super().__init__()
@@ -224,7 +235,12 @@ class MiniBERT(nn.Module):
         self.position_embedding = nn.Embedding(
             block_size, d_model
         )
-        # On définit une couche d'encodeur Transformer avec les paramètres spécifiés, puis on crée un encodeur Transformer en empilant plusieurs de ces couches. Enfin, on ajoute une couche linéaire pour projeter les sorties de l'encodeur vers le vocabulaire afin d'obtenir les logits pour chaque token
+
+        # On définit une couche d'encodeur Transformer avec les paramètres
+        # spécifiés, puis on crée un encodeur Transformer en empilant
+        # plusieurs de ces couches. Enfin, on ajoute une couche linéaire
+        # pour projeter les sorties de l'encodeur vers le vocabulaire
+        # afin d'obtenir les logits pour chaque token.
         encoder_layer = nn.TransformerEncoderLayer(
             d_model=d_model,
             nhead=nhead,
@@ -238,7 +254,10 @@ class MiniBERT(nn.Module):
         )
 
         self.lm_head = nn.Linear(d_model, vocab_size)
-    # une fonction de forward qui prend en entrée les identifiants des tokens et un masque de padding, et retourne les logits pour chaque token
+
+    # une fonction de forward qui prend en entrée les identifiants
+    # des tokens et un masque de padding, et retourne les logits
+    # pour chaque token
     def forward(self, input_ids, padding_mask=None):
 
         batch_size, seq_length = input_ids.shape
@@ -264,6 +283,12 @@ class MiniBERT(nn.Module):
         logits = self.lm_head(x)
 
         return logits
+
+
+# Sauvegarder le modèle entraîné avec ses poids et son vocabulaire
+# Cette sauvegarde doit être exécutée après la création et l'entraînement
+# de model_bert, et après la restauration des meilleurs poids si applicable.
+
 
 
 # ### **Vérification des dimensions**
@@ -349,6 +374,18 @@ loss.backward()
 optimizer.step()
 
 print("Loss MiniBERT :", loss.item())
+# Sauvegarder le modèle après son entraînement
+torch.save(
+    {
+        "model_state_dict": model_bert.state_dict(),
+        "vocab": vocab,
+        "id_to_word": id_to_word
+    },
+    ARTIFACT_DIR / "best_model.pth"
+)
+
+print("MiniBERT sauvegardé avec succès !")
+
 
 
 # ### 5. Mesure de l’exactitude
@@ -587,16 +624,6 @@ with torch.no_grad():
 # BERT est conçu pour comprendre le contexte et reconstruire des mots manquants grâce à son attention bidirectionnelle. Il prédit les mots masqués sans suivre un ordre de génération particulier.
 # 
 # GPT, en revanche, utilise une attention causale et prédit le prochain token à partir des tokens précédents. Il peut donc générer du texte progressivement, mot après mot ou token après token.
-
-from pathlib import Path
-
-ARTIFACT_DIR = Path(__file__).resolve().parents[1] / "artifacts" / "mini_bert"
-ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
-
-torch.save(
-    {"model_state_dict": model.state_dict()},
-    ARTIFACT_DIR / "best_model.pth"
-)
 
 
 
