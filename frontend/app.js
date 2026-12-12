@@ -16,49 +16,59 @@ async function call(path, body, mock) {
   }
 }
 
-/* ---------- Hero : cylindre 3D de neurones avec liens d’attention ---------- */
+/* ---------- Hero : perceptron multicouche (MLP) animé ---------- */
 (() => {
   const c = $('#hero'), g = c.getContext('2d');
-  const L = 5, K = 7, nodes = [];
-  for (let l = 0; l < L; l++) for (let i = 0; i < K; i++) {
-    const a = i / K * Math.PI * 2 + l * .25;
-    nodes.push({l, i, x: Math.cos(a) * 170, y: (l - 2) * 90, z: Math.sin(a) * 170});
-  }
-  let W, H, ry = 0, tx = 0, mx = 0, t = 0;
+  const S = [4, 6, 6, 5, 3], L = S.length, names = ['Entrée', 'Cachée 1', 'Cachée 2', 'Cachée 3', 'Sortie'];
+  let W, H, t = 0, gap = 50;
   const fit = () => {
     const d = devicePixelRatio || 1;
     W = c.clientWidth; H = c.clientHeight;
     c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
   };
   addEventListener('resize', fit); fit();
-  addEventListener('pointermove', e => mx = e.clientX / innerWidth - .5);
+  const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5; return v - Math.floor(v); };
+  const lerp = (a, b, p) => a + (b - a) * p;
 
-  const proj = n => {
-    const cs = Math.cos(ry), sn = Math.sin(ry), tilt = .35;
-    const x = n.x * cs - n.z * sn, z = n.x * sn + n.z * cs;
-    const y = n.y * Math.cos(tilt) - z * Math.sin(tilt), zz = n.y * Math.sin(tilt) + z * Math.cos(tilt);
-    const s = 600 / (600 + zz);
-    return {x: W * (W > 900 ? .72 : .5) + x * s, y: H / 2 + y * s, s, z: zz};
-  };
+  function layout(ry) {
+    const wide = W > 900, cx = W * (wide ? .7 : .5), span = Math.min(W * (wide ? .46 : .82), 620);
+    gap = Math.min(H * (wide ? .095 : .1), 52);
+    return S.map((n, l) => Array.from({length: n}, (_, i) => {
+      const dx = (l / (L - 1) - .5) * span, z = dx * Math.sin(ry), s = 800 / (800 - z);
+      return {x: cx + dx * Math.cos(ry) * s, y: H / 2 + (i - (n - 1) / 2) * gap * s, s};
+    }));
+  }
   function draw() {
-    t += .012; ry += .004 + (mx - tx) * .002; tx = mx;
-    g.clearRect(0, 0, W, H);
-    const P = nodes.map(proj);
-    for (const n of nodes) if (n.l < L - 1) for (let j = 0; j < K; j++) {
-      const m = nodes[(n.l + 1) * K + j];
-      const w = (Math.sin(t * 2 + n.i * 1.7 + j * 2.3 + n.l) + 1) / 2;
-      if (w < .72) continue;
-      const a = P[nodes.indexOf(n)], b = P[(n.l + 1) * K + j];
-      g.strokeStyle = `hsla(${190 + n.l * 28},90%,65%,${(w - .72) * 2.2 * Math.min(a.s, b.s)})`;
-      g.lineWidth = 1.4 * a.s;
+    t += .012; g.clearRect(0, 0, W, H);
+    const P = layout(Math.sin(t * .5) * .38), k = t * 1.1;
+    const ph = k % (L + 1), cyc = Math.floor(k / (L + 1));
+    const act = (l, i) => Math.max(0, 1 - Math.abs(ph - l)) * (.4 + .6 * hash(l, i, cyc));
+
+    g.lineWidth = 1;
+    for (let l = 0; l < L - 1; l++) P[l].forEach((a, i) => P[l + 1].forEach((b, j) => {
+      g.strokeStyle = 'rgba(255,255,255,.09)';
       g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
-    }
-    nodes.map((n, k) => [n, P[k]]).sort((p, q) => q[1].z - p[1].z).forEach(([n, p]) => {
-      g.fillStyle = `hsl(${190 + n.l * 28},90%,${60 + p.s * 10}%)`;
-      g.globalAlpha = Math.min(1, .35 + p.s * .5);
-      g.beginPath(); g.arc(p.x, p.y, 4.5 * p.s, 0, 7); g.fill();
+      const on = act(l, i);
+      if (on > .12 && ph >= l && ph <= l + 1.1 && hash(l * 10 + i, j, cyc) > .3) {
+        g.strokeStyle = `rgba(168,240,184,${on * .55})`;
+        g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+        const p = Math.min(1, ph - l);
+        g.fillStyle = `rgba(210,255,222,${on})`;
+        g.beginPath(); g.arc(lerp(a.x, b.x, p), lerp(a.y, b.y, p), 2.4 * a.s, 0, 7); g.fill();
+      }
+    }));
+    P.forEach((layer, l) => {
+      layer.forEach((n, i) => {
+        const a = act(l, i);
+        g.shadowColor = '#a8f0b8'; g.shadowBlur = 22 * a;
+        g.fillStyle = `rgba(168,240,184,${.08 + a * .92})`;
+        g.strokeStyle = `rgba(255,255,255,${.35 + a * .5})`; g.lineWidth = 1.3;
+        g.beginPath(); g.arc(n.x, n.y, (6 + a * 3) * n.s, 0, 7); g.fill(); g.stroke();
+      });
+      g.shadowBlur = 0;
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `${W < 560 ? 9 : 12}px Figtree,sans-serif`; g.textAlign = 'center';
+      g.fillText(names[l], layer[0].x, H / 2 + gap * 3.7);
     });
-    g.globalAlpha = 1;
     if (!reduce) requestAnimationFrame(draw);
   }
   draw();
@@ -67,19 +77,19 @@ async function call(path, body, mock) {
 /* ---------- Modèles ---------- */
 const M = {
   energy: {
-    color: '#ffb454', name: 'EnergyTransformer', panel: 'energy',
+    color: '#a8f0b8', name: 'EnergyTransformer', panel: 'energy',
     desc: 'Un encodeur Transformer qui lit l’historique de consommation et prévoit les heures suivantes. L’attention repère les cycles : le matin, le soir, la semaine.',
     specs: ['Régression', 'Encodeur seul', 'Série temporelle', 'MAE / RMSE'],
     layers: ['Projection des mesures', 'Encodage positionnel', 'Auto-attention multi-têtes', 'Réseau feed-forward', 'Tête de régression']
   },
   gpt: {
-    color: '#b794ff', name: 'MiniGPT', panel: 'gpt',
+    color: '#8fe6a6', name: 'MiniGPT', panel: 'gpt',
     desc: 'Un décodeur qui écrit mot après mot. Le masque causal l’empêche de regarder l’avenir : chaque position ne voit que ce qui précède.',
     specs: ['Génération autoregressive', 'Décodeur seul', 'Masque causal', 'Perplexité'],
     layers: ['Embedding des tokens', 'Embedding de position', 'Attention masquée', 'Réseau feed-forward', 'Tête de langage']
   },
   bert: {
-    color: '#5ee1ff', name: 'MiniBERT', panel: 'bert',
+    color: '#c2f5cf', name: 'MiniBERT', panel: 'bert',
     desc: 'Un encodeur bidirectionnel entraîné à deviner les mots masqués. Chaque mot regarde à la fois sa gauche et sa droite pour retrouver le sens.',
     specs: ['Mots masqués (MLM)', 'Encodeur seul', 'Attention bidirectionnelle', 'Top-k'],
     layers: ['Embedding des tokens', 'Position et segment', 'Attention bidirectionnelle', 'Réseau feed-forward', 'Tête MLM']
@@ -129,9 +139,9 @@ $('#run-energy').onclick = async () => {
   (function anim() {
     p = Math.min(1, p + .05);
     g.clearRect(0, 0, W, H);
-    g.fillStyle = '#ffb45414'; g.fillRect(X(hist.length - 1), 0, W, H);
-    line(hist, 0, '#8f95b8', []);
-    line([hist[hist.length - 1]].concat(res.forecast.slice(0, Math.ceil(24 * p))), hist.length - 1, '#ffb454', [6, 5]);
+    g.fillStyle = '#a8f0b822'; g.fillRect(X(hist.length - 1), 0, W, H);
+    line(hist, 0, '#cfd8d2', []);
+    line([hist[hist.length - 1]].concat(res.forecast.slice(0, Math.ceil(24 * p))), hist.length - 1, '#a8f0b8', [6, 5]);
     if (p < 1) requestAnimationFrame(anim);
   })();
 };
@@ -172,7 +182,7 @@ function heat() {
   let html = '<span></span>' + toks.map(t => `<span class="cl">${t}</span>`).join('');
   for (let i = 0; i < n; i++) {
     const e = toks.map((_, j) => causal && j > i ? 0 : Math.exp(raw(head, i, j))), s = e.reduce((a, b) => a + b);
-    html += `<span class="rl">${toks[i]}</span>` + e.map(v => `<span style="background:rgba(94,225,255,${(v / s * .95 + .03).toFixed(2)})"></span>`).join('');
+    html += `<span class="rl">${toks[i]}</span>` + e.map(v => `<span style="background:rgba(168,240,184,${(v / s * .95 + .03).toFixed(2)})"></span>`).join('');
   }
   $('#heat').innerHTML = html;
 }
