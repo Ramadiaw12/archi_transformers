@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformers Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body style="--c:#ffb454">
+
+<header class="nav">
+  <b>Transformers Lab</b>
+  <nav><a href="#explorer">Modèles</a><a href="#attention">Attention</a></nav>
+  <span id="status" class="status">mode démo</span>
+</header>
+
+<section class="hero">
+  <canvas id="hero" aria-hidden="true"></canvas>
+  <div class="hero-text">
+    <h1>Trois façons de faire<br>parler l’attention.</h1>
+    <p>Prévoir la consommation d’énergie, écrire la suite d’un texte, retrouver un mot masqué : un même mécanisme, trois modèles construits à la main avec PyTorch.</p>
+    <a class="btn" href="#explorer">Essayer les modèles</a>
+  </div>
+</section>
+
+<section id="explorer" class="explorer">
+  <div class="tabs" role="tablist">
+    <button data-m="energy" class="on">EnergyTransformer</button>
+    <button data-m="gpt">MiniGPT</button>
+    <button data-m="bert">MiniBERT</button>
+  </div>
+
+  <div class="grid">
+    <div class="viz">
+      <div class="scene" id="scene" title="Glissez pour faire tourner">
+        <div class="stack" id="stack"></div>
+      </div>
+      <ol class="legend" id="legend"></ol>
+    </div>
+
+    <div class="panel">
+      <h2 id="m-title"></h2>
+      <p id="m-desc"></p>
+      <ul class="specs" id="m-specs"></ul>
+
+      <div class="play" data-p="energy">
+        <button class="btn" id="run-energy">Générer une série et prévoir 24 h</button>
+        <canvas id="chart" width="640" height="220"></canvas>
+      </div>
+
+      <div class="play" data-p="gpt" hidden>
+        <label>Début du texte<textarea id="gpt-in" rows="2">Il était une fois</textarea></label>
+        <label>Température <output id="t-val">0.8</output><input id="gpt-t" type="range" min="0.2" max="1.5" step="0.1" value="0.8"></label>
+        <button class="btn" id="run-gpt">Continuer le texte</button>
+        <p class="out" id="gpt-out" aria-live="polite"></p>
+      </div>
+
+      <div class="play" data-p="bert" hidden>
+        <label>Phrase avec un [MASK]<input id="bert-in" value="Le chat dort sur le [MASK]."></label>
+        <button class="btn" id="run-bert">Retrouver le mot</button>
+        <div class="bars" id="bert-out" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="attention" class="attn">
+  <h2>Qui regarde qui ?</h2>
+  <p>Chaque ligne est un mot, chaque colonne un mot qu’il consulte. Passez la souris sur une ligne, changez de tête d’attention, puis activez le masque causal de MiniGPT.</p>
+  <div class="ctrl" id="heads"></div>
+  <label class="chk"><input type="checkbox" id="causal"> Masque causal (MiniGPT)</label>
+  <div id="heat" class="heat"></div>
+  <small>Données illustratives. Branchez un endpoint <code>/attention</code> pour afficher les vraies matrices de vos modèles.</small>
+</section>
+
+<footer>Transformers Lab · Python, PyTorch, FastAPI</footer>
+<script src="app.js"></script>
+</body>
+</html>

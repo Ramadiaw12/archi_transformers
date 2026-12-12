@@ -10,7 +10,7 @@
 [![Deep Learning](https://img.shields.io/badge/Deep%20Learning-Educational-22d3ee?style=for-the-badge&labelColor=0b1030)](#-introduction--motivation)
 [![License](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge&labelColor=0b1030)](#-license--credits)
 
-**Three from-scratch Transformer implementations in PyTorch — time-series forecasting, autoregressive text generation, and masked language modeling.**
+**Three from-scratch Transformer implementations in PyTorch - time-series forecasting, autoregressive text generation, and masked language modeling.**
 
 [Overview](#-introduction--motivation) · [Models](#-the-three-models) · [Quick Start](#-installation) · [Results](#-experimental-results--interpretation) · [Roadmap](#-future-improvements)
 
@@ -245,7 +245,8 @@ flowchart LR
 archi_transformers/
 ├── banner.svg
 ├── energy_transformer/
-│   ├── energy_transformer.py                 
+│   ├── energy_transformer.py 
+├── Frontend/                
 ├── mini_gpt/
 │   ├── corpus.txt                 # training text
 │   ├── mini_gpt.py
