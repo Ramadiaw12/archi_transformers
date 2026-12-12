@@ -242,51 +242,55 @@ flowchart LR
 > The tree below is a **recommended layout**. Rename entries to match the files that actually exist in your repository, and update the commands in [Running the Experiments](#-running-the-experiments) accordingly.
 
 ```text
-transformers-lab/
-├── assets/
-│   └── banner.svg
+archi_transformers/
+├── banner.svg
 ├── energy_transformer/
-│   ├── data/                  # consumption dataset (or download instructions)
-│   ├── model.py
-│   ├── train.py
-│   └── evaluate.py            # MAE / RMSE + persistence & daily baselines
+│   ├── energy_transformer.py                 
 ├── mini_gpt/
-│   ├── data/                  # training text
-│   ├── model.py
-│   ├── train.py
-│   └── generate.py            # sampling at T = 0.5 / 1.0 / 1.5
+│   ├── corpus.txt                 # training text
+│   ├── mini_gpt.py
 ├── mini_bert/
 │   ├── data/
-│   ├── model.py
-│   ├── train.py
-│   └── evaluate.py            # accuracy, Top-3, padding-invariance check
-├── notebooks/                 # optional: exploration & plots
-├── requirements.txt
+│   ├── mini_bert.py           
+├── notebooks/                 
+├── pyproject.toml
 ├── LICENSE
 └── README.md
 ```
 
 ---
 
-## ⚙️ Installation
+### Installation
+
+**1. Clone the repository**
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
-
-# 2. Create and activate a virtual environment
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
+git clone https://github.com/Ramadiaw12/archi_transformers.git
+cd archi_transformers
 ```
 
-If you do not have a `requirements.txt` yet, the minimum stack is typically:
+**2. Install uv**
+
+If uv is not already installed, follow the [official installation guide](https://docs.astral.sh/uv/getting-started/installation/).
+
+**3. Install project dependencies**
 
 ```bash
-pip install torch numpy pandas matplotlib
+uv sync
+```
+
+This command creates or synchronizes the virtual environment and installs the dependencies declared in `pyproject.toml`.
+
+**4. Run an experiment**
+
+```bash
+uv run python mini_gpt/model.py
+```
+
+Alternatively, activate the virtual environment:
+
+```bash
+source .venv/bin/activate
 ```
 
 > Install PyTorch with the command matching your hardware (CPU / CUDA) from the [official selector](https://pytorch.org/get-started/locally/).
@@ -408,9 +412,6 @@ Final training / validation loss: `TBD`
 
 ---
 
-## 📜 License & Credits
-
-This project is released under the **MIT License** `[confirm or replace, and add a LICENSE file]`.
 
 **Foundational references**
 - Vaswani et al., *Attention Is All You Need* (2017) — the Transformer architecture
@@ -431,6 +432,41 @@ By building each model from its core components, this lab makes the fundamentals
 
 The point is not scale. It is **understanding the mechanisms**, **experimenting with PyTorch**, and **adapting one architecture to very different AI problems**.
 
-⭐ If this repository helped you understand Transformers, consider giving it a star.
+
+</div>
+
+## 👩🏾‍💻 Author
+
+<div align="center">
+
+# Ramatoulaye Diawane
+
+### *AI Engineer · AI Infrastructure*
+
+*Turning attention into intelligence, one Transformer at a time.*
+
+[![GitHub](https://img.shields.io/badge/GitHub-@Ramadiaw12-181717?style=for-the-badge&logo=github)](https://github.com/Ramadiaw12)
+
+
+</div>
+
+---
+
+### 🔭 Areas of Interest
+
+| Domain | Focus |
+|--------|-------|
+| 🧠 **Transformer Architectures** | Attention mechanisms, encoder-decoder design |
+| 🤖 **Machine Learning** | Deep learning fundamentals and training pipelines |
+| 💬 **NLP** | Language modeling and text understanding |
+| ⚙️ **AI Systems Engineering** | Scalable, production-minded AI infrastructure |
+
+---
+
+<div align="center">
+
+*This project was built as a hands-on learning journey into Transformer architectures with PyTorch.*
+
+⭐ If you find it useful, feel free to star the repository!
 
 </div>
