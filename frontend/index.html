@@ -6,77 +6,98 @@
 <title>Transformers Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body style="--c:#a8f0b8">
+<body>
+<aside class="side">
+  <b class="logo">Transformers Lab</b>
+  <nav id="nav">
+    <a href="#/overview">Vue d’ensemble</a>
+    <a href="#/energy">EnergyTransformer</a>
+    <a href="#/gpt">MiniGPT</a>
+    <a href="#/bert">MiniBERT</a>
+    <a href="#/arch">Architecture</a>
+  </nav>
+<footer class="me">
+  <span class="status st">mode démo</span>
+  <div class="id">
+    <span class="av">SR</span>
+    <div>
+      <b>Super_Rama</b>
+      <small>IA · Infra Engineer</small>
+    </div>
+  </div>
+  <div class="links">
+    <a href="https://github.com/Ramadiaw12" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/ramatoulaye-diawane/" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+</footer></aside>
 
-<header class="nav">
-  <b>Transformers Lab</b>
-  <nav><a href="#explorer">Modèles</a><a href="#attention">Attention</a></nav>
-  <span id="status" class="status">mode démo</span>
-</header>
+<main>
+<section class="page" id="overview">
+  <header><h1>Vue d’ensemble</h1><p>Trois modèles, un seul mécanisme : l’attention. Choisissez une expérience.</p></header>
+  <div class="panel hero"><canvas id="mlp" aria-label="Réseau de neurones animé"></canvas></div>
+  <div class="stats">
+    <div><small>Modèles</small><b>3</b></div>
+    <div><small>Mécanisme</small><b>Attention</b></div>
+    <div><small>Backend</small><b class="st">mode démo</b></div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <small class="note">Paramètres et scores affichés : valeurs de démonstration, à remplacer dans l’objet <code>M</code> de app.js.</small>
+</section>
 
-<section class="hero">
-  <canvas id="hero" aria-hidden="true"></canvas>
-  <div class="hero-text">
-    <h1>Trois façons de faire<br>parler l’attention.</h1>
-    <p>Prévoir la consommation d’énergie, écrire la suite d’un texte, retrouver un mot masqué : un même mécanisme, trois modèles construits à la main avec PyTorch.</p>
-    <a class="btn" href="#explorer">Essayer les modèles</a>
+<section class="page" id="energy" hidden>
+  <header><h1>EnergyTransformer</h1><p>Prévision de consommation électrique et comparaison avec deux baselines.</p></header>
+  <div class="ctl">
+    <label>Horizon<select id="e-h"><option value="24">24 h</option><option value="48">48 h</option><option value="72">72 h</option></select></label>
+    <label>Bruit <output id="e-nv">3</output><input id="e-n" type="range" min="0" max="10" value="3"></label>
+    <button class="btn" id="e-run">Lancer la prévision</button>
+  </div>
+  <div class="panel"><div class="chips" id="e-chips"></div><canvas id="e-chart" class="chart"></canvas></div>
+  <div class="panel"><table id="e-tab"></table></div>
+</section>
+
+<section class="page" id="gpt" hidden>
+  <header><h1>MiniGPT</h1><p>Génération autoregressive : réglez la température et comparez les sorties.</p></header>
+  <div class="two">
+    <div class="panel form">
+      <label>Début du texte<textarea id="g-in" rows="3">Il était une fois</textarea></label>
+      <label>Température <output id="g-tv">0.8</output><input id="g-t" type="range" min="0.2" max="1.5" step="0.1" value="0.8"></label>
+      <label>Longueur <output id="g-lv">80</output><input id="g-l" type="range" min="20" max="200" step="10" value="80"></label>
+      <button class="btn" id="g-run">Générer</button>
+    </div>
+    <div class="panel"><h3>Générations</h3><div id="g-out" class="gens" aria-live="polite"></div></div>
   </div>
 </section>
 
-<section id="explorer" class="explorer">
-  <div class="tabs" role="tablist">
-    <button data-m="energy" class="on">EnergyTransformer</button>
-    <button data-m="gpt">MiniGPT</button>
-    <button data-m="bert">MiniBERT</button>
+<section class="page" id="bert" hidden>
+  <header><h1>MiniBERT</h1><p>Masquez un mot avec [MASK] : le modèle propose ses trois meilleures réponses.</p></header>
+  <div class="panel form">
+    <label>Phrase<input id="b-in" value="Le chat dort sur le [MASK]."></label>
+    <button class="btn" id="b-run">Prédire</button>
+    <div id="b-out" aria-live="polite"></div>
   </div>
+</section>
 
-  <div class="grid">
-    <div class="viz">
-      <div class="scene" id="scene" title="Glissez pour faire tourner">
-        <div class="stack" id="stack"></div>
-      </div>
+<section class="page" id="arch" hidden>
+  <header><h1>Architecture</h1><p>Comparez les couches de chaque modèle et la forme de son attention.</p></header>
+  <div class="seg" id="a-seg">
+    <button data-m="energy" class="on">EnergyTransformer</button><button data-m="gpt">MiniGPT</button><button data-m="bert">MiniBERT</button>
+  </div>
+  <div class="two">
+    <div class="panel">
+      <div class="scene" id="scene" title="Glissez pour tourner"><div class="stack" id="stack"></div></div>
       <ol class="legend" id="legend"></ol>
     </div>
-
     <div class="panel">
-      <h2 id="m-title"></h2>
-      <p id="m-desc"></p>
-      <ul class="specs" id="m-specs"></ul>
-
-      <div class="play" data-p="energy">
-        <button class="btn" id="run-energy">Générer une série et prévoir 24 h</button>
-        <canvas id="chart" width="640" height="220"></canvas>
-      </div>
-
-      <div class="play" data-p="gpt" hidden>
-        <label>Début du texte<textarea id="gpt-in" rows="2">Il était une fois</textarea></label>
-        <label>Température <output id="t-val">0.8</output><input id="gpt-t" type="range" min="0.2" max="1.5" step="0.1" value="0.8"></label>
-        <button class="btn" id="run-gpt">Continuer le texte</button>
-        <p class="out" id="gpt-out" aria-live="polite"></p>
-      </div>
-
-      <div class="play" data-p="bert" hidden>
-        <label>Phrase avec un [MASK]<input id="bert-in" value="Le chat dort sur le [MASK]."></label>
-        <button class="btn" id="run-bert">Retrouver le mot</button>
-        <div class="bars" id="bert-out" aria-live="polite"></div>
-      </div>
+      <h3>Matrice d’attention</h3><p id="a-note" class="mut"></p>
+      <div class="chips" id="heads"></div>
+      <div id="heat" class="heat"></div>
     </div>
   </div>
 </section>
-
-<section id="attention" class="attn">
-  <h2>Qui regarde qui ?</h2>
-  <p>Chaque ligne est un mot, chaque colonne un mot qu’il consulte. Passez la souris sur une ligne, changez de tête d’attention, puis activez le masque causal de MiniGPT.</p>
-  <div class="ctrl" id="heads"></div>
-  <label class="chk"><input type="checkbox" id="causal"> Masque causal (MiniGPT)</label>
-  <div id="heat" class="heat"></div>
-  <small>Données illustratives. Branchez un endpoint <code>/attention</code> pour afficher les vraies matrices de vos modèles.</small>
-</section>
-
-<footer>Transformers Lab · Python, PyTorch, FastAPI</footer>
+</main>
 <script src="app.js"></script>
 </body>
 </html>
