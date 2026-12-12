@@ -311,24 +311,19 @@ python -c "import torch; print(torch.__version__, '| CUDA:', torch.cuda.is_avail
 ### ⚡ EnergyTransformer
 
 ```bash
-python energy_transformer/train.py
-python energy_transformer/evaluate.py    # MAE, RMSE, baseline comparison
+python energy_transformer/energy_transformer.py
 ```
 
 ### ✍️ MiniGPT
 
 ```bash
-python mini_gpt/train.py
-python mini_gpt/generate.py --temperature 0.5
-python mini_gpt/generate.py --temperature 1.0
-python mini_gpt/generate.py --temperature 1.5
+python mini_gpt/mini_gpt.py
 ```
 
 ### 🧩 MiniBERT
 
 ```bash
-python mini_bert/train.py
-python mini_bert/evaluate.py             # accuracy, Top-3, padding-invariance check
+python mini_bert/mini_bert.py
 ```
 
 ---
