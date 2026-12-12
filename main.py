@@ -17,9 +17,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-ROOT = Path(__file__).resolve().parent        # archi_transformers/
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
-sys.path.insert(0, str(ROOT))                       # pour importer vos modules
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 app = FastAPI(title="Transformers Lab API")
@@ -50,29 +50,110 @@ class BertIn(BaseModel):
     top_k: int = Field(3, ge=1, le=10)
 
 
-# --------------------------------------------------------------------------
-# Chargement des modèles : À ADAPTER à votre code
-# --------------------------------------------------------------------------
+# Chargement des modèles : 
+# 
 @lru_cache(maxsize=1)
 def load_energy():
-    # from energy_transformer.energy_transformer import EnergyTransformer
-    # model = EnergyTransformer(...)                       # mêmes hyperparamètres qu'à l'entraînement
-    # model.load_state_dict(torch.load(ROOT / "energy_transformer" / "weights.pt", map_location=DEVICE))
-    # return model.to(DEVICE).eval()
-    raise NotImplementedError
+    from energy_transformer.energy_transformer import EnergyTransformer
 
+    checkpoint_path = (
+        ROOT / "artifacts" / "energy_transformer" / "best_model.pth"
+    )
+
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(
+            f"Modèle introuvable : {checkpoint_path}"
+        )
+
+    checkpoint = torch.load(
+        checkpoint_path,
+        map_location=DEVICE,
+        weights_only=True
+    )
+
+    # Utiliser les mêmes paramètres qu'à l'entraînement
+    model = EnergyTransformer().to(DEVICE)
+
+    model.load_state_dict(checkpoint["model_state_dict"])
+    model.eval()
+
+    moyenne = checkpoint["moyenne"]
+    ecart_type = checkpoint["ecart_type"]
+
+    return model, moyenne, ecart_type
+
+
+@lru_cache(maxsize=1)
 
 @lru_cache(maxsize=1)
 def load_gpt():
-    # from mini_gpt.mini_gpt import MiniGPT
-    # + votre tokenizer (caractères ? BPE ?) construit depuis mini_gpt/corpus.txt
-    raise NotImplementedError
+    from mini_gpt.mini_gpt import MiniGPT, stoi, itos, vocab_size
+
+    model = MiniGPT(
+        vocab_size=vocab_size,
+        d_model=64,
+        nhead=4,
+        num_layers=2,
+        block_size=64
+    ).to(DEVICE)
+
+    checkpoint_path = (
+        ROOT / "artifacts" / "mini_gpt" / "best_model.pth"
+    )
+
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(
+            f"Modèle MiniGPT introuvable : {checkpoint_path}"
+        )
+
+    checkpoint = torch.load(
+        checkpoint_path,
+        map_location=DEVICE,
+        weights_only=True
+    )
+
+    model.load_state_dict(checkpoint["model_state_dict"])
+    model.eval()
+
+    return model, stoi, itos
+
+
 
 
 @lru_cache(maxsize=1)
 def load_bert():
-    # from mini_bert.mini_bert import MiniBERT
-    raise NotImplementedError
+    from mini_bert.mini_bert import MiniBERT, vocab, id_to_word
+
+    PAD = vocab["[PAD]"]
+
+    model = MiniBERT(
+        vocab_size=len(vocab),
+        d_model=64,
+        nhead=4,
+        num_layers=2,
+        block_size=32
+    ).to(DEVICE)
+
+    checkpoint_path = (
+        ROOT / "artifacts" / "mini_bert" / "best_model.pth"
+    )
+
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(
+            f"Modèle MiniBERT introuvable : {checkpoint_path}"
+        )
+
+    checkpoint = torch.load(
+        checkpoint_path,
+        map_location=DEVICE,
+        weights_only=True
+    )
+
+    model.load_state_dict(checkpoint["model_state_dict"])
+    model.eval()
+
+    return model, vocab, id_to_word, PAD
+
 
 
 def get(loader, name):
@@ -84,9 +165,7 @@ def get(loader, name):
         raise HTTPException(500, f"{name} : {e}")
 
 
-# --------------------------------------------------------------------------
 # Endpoints
-# --------------------------------------------------------------------------
 @app.get("/health")
 def health():
     return {"ok": True, "device": DEVICE}

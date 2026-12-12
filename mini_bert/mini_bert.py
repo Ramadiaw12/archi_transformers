@@ -588,8 +588,15 @@ with torch.no_grad():
 # 
 # GPT, en revanche, utilise une attention causale et prédit le prochain token à partir des tokens précédents. Il peut donc générer du texte progressivement, mot après mot ou token après token.
 
-# In[ ]:
+from pathlib import Path
 
+ARTIFACT_DIR = Path(__file__).resolve().parents[1] / "artifacts" / "mini_bert"
+ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+
+torch.save(
+    {"model_state_dict": model.state_dict()},
+    ARTIFACT_DIR / "best_model.pth"
+)
 
 
 

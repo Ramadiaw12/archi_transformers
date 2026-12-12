@@ -502,7 +502,15 @@ masque = torch.triu(
 # - La température contrôle le niveau de diversité du texte généré.
 # - Le décalage des cibles permet l'apprentissage de la prédiction du caractère suivant.
 
-# In[ ]:
+from pathlib import Path
+
+ARTIFACT_DIR = Path(__file__).resolve().parents[1] / "artifacts" / "mini_gpt"
+ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+
+torch.save(
+    {"model_state_dict": model.state_dict()},
+    ARTIFACT_DIR / "best_model.pth"
+)
 
 
 
