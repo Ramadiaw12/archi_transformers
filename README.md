@@ -275,6 +275,8 @@ cd archi_transformers
 If uv is not already installed, follow the [official installation guide](https://docs.astral.sh/uv/getting-started/installation/).
 
 **3. Install project dependencies**
+uv run uvicorn main:app --reload --port 8000
+uv run python -m http.server 5500 --directory Frontend
 
 ```bash
 uv sync
